@@ -1,5 +1,8 @@
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Response, Query
 
 from marketplace.schemas.products import (
     ProductCreate,
@@ -22,7 +25,6 @@ from marketplace.api.dependencies import get_current_user
 router = APIRouter(tags=["Products"])
 
 
-# Create Product
 @router.post(
     "/vendors/{vendor_id}/products",
     response_model=ProductResponse,
@@ -54,16 +56,40 @@ def create_product_endpoint(
     return result
 
 
-# Get All Products
 @router.get(
     "/products",
     response_model=list[ProductResponse]
 )
-def get_products_endpoint():
-    return get_products_service()
+def get_products_endpoint(
+    search: str | None = Query(default=None, min_length=1, max_length=150),
+    min_price: Decimal | None = Query(default=None, ge=0),
+    max_price: Decimal | None = Query(default=None, ge=0),
+    sort_by: str = Query(default="newest", pattern="^(newest|price)$"),
+    sort_order: str = Query(default="desc", pattern="^(asc|desc)$"),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0)
+):
+    if (
+        min_price is not None
+        and max_price is not None
+        and min_price > max_price
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="min_price cannot be greater than max_price"
+        )
+
+    return get_products_service(
+        search,
+        min_price,
+        max_price,
+        sort_by,
+        sort_order,
+        limit,
+        offset
+    )
 
 
-# Get Product By ID
 @router.get(
     "/products/{product_id}",
     response_model=ProductResponse
@@ -80,7 +106,6 @@ def get_product_endpoint(product_id: int):
     return product
 
 
-# Get Products By Vendor
 @router.get(
     "/vendors/{vendor_id}/products",
     response_model=list[ProductResponse]
@@ -123,11 +148,13 @@ def update_product_endpoint(
             status_code=403,
             detail="You are not the owner of this product"
         )
+
     if result == "invalid_update":
         raise HTTPException(
-        status_code=422,
-        detail="Name, price and stock cannot be null"
-    )
+            status_code=422,
+            detail="Name, price and stock cannot be null"
+        )
+
     return result
 
 
@@ -154,3 +181,4 @@ def delete_product_endpoint(
         )
 
     return Response(status_code=204)
+

@@ -1,4 +1,5 @@
 
+
 from marketplace.repositories.products import (
     create_product,
     get_all_products,
@@ -42,8 +43,24 @@ def create_product_service(vendor_id, product_data, user_id):
     return product_to_dict(product)
 
 
-def get_products_service():
-    products = get_all_products()
+def get_products_service(
+    search=None,
+    min_price=None,
+    max_price=None,
+    sort_by="newest",
+    sort_order="desc",
+    limit=20,
+    offset=0
+):
+    products = get_all_products(
+        search,
+        min_price,
+        max_price,
+        sort_by,
+        sort_order,
+        limit,
+        offset
+    )
 
     return [
         product_to_dict(product)
@@ -122,3 +139,4 @@ def delete_product_service(product_id, user_id):
     delete_product(product_id)
 
     return "success"
+

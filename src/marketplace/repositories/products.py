@@ -1,4 +1,5 @@
 
+
 from marketplace.connections.database import get_connection
 
 
@@ -18,15 +19,50 @@ def create_product(vendor_id, name, description, price, stock):
     return product
 
 
-def get_all_products():
+def get_all_products(
+    search=None,
+    min_price=None,
+    max_price=None,
+    sort_by="newest",
+    sort_order="desc",
+    limit=20,
+    offset=0
+):
+    query = """
+        SELECT id, vendor_id, name, description, price, stock
+        FROM products
+        WHERE 1=1
+    """
+
+    values = []
+
+    if search:
+        query += " AND (name ILIKE %s OR description ILIKE %s)"
+        values.extend([f"%{search}%", f"%{search}%"])
+
+    if min_price is not None:
+        query += " AND price >= %s"
+        values.append(min_price)
+
+    if max_price is not None:
+        query += " AND price <= %s"
+        values.append(max_price)
+
+    sort_columns = {
+        "price": "price",
+        "newest": "id"
+    }
+
+    sort_column = sort_columns.get(sort_by, "id")
+    sort_direction = "ASC" if sort_order == "asc" else "DESC"
+
+    query += f" ORDER BY {sort_column} {sort_direction}"
+    query += " LIMIT %s OFFSET %s"
+
+    values.extend([limit, offset])
+
     with get_connection() as conn:
-        products = conn.execute(
-            """
-            SELECT id, vendor_id, name, description, price, stock
-            FROM products
-            ORDER BY id
-            """
-        ).fetchall()
+        products = conn.execute(query, values).fetchall()
 
     return products
 
@@ -101,3 +137,4 @@ def delete_product(product_id):
         ).fetchone()
 
     return product
+
