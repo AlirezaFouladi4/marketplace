@@ -1,5 +1,5 @@
-import os
 import jwt
+from marketplace.config import JWT_SECRET_KEY
 
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -12,12 +12,12 @@ def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security)
 ):
     token = credentials.credentials
-    secret_key = os.getenv("JWT_SECRET_KEY")
+    
 
     try:
         payload = jwt.decode(
             token,
-            secret_key,
+            JWT_SECRET_KEY,
             algorithms=["HS256"]
         )
 

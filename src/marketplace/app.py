@@ -1,5 +1,9 @@
 
 from fastapi import FastAPI
+from slowapi.errors import RateLimitExceeded
+from slowapi import _rate_limit_exceeded_handler
+
+from marketplace.utils.rate_limit import limiter
 
 from marketplace.api.endpoints.v1.users import router as users_router
 from marketplace.api.endpoints.v1.users import auth_router
@@ -9,6 +13,12 @@ app = FastAPI(
     title="Marketplace API",
     description="Backend API for an online marketplace",
     version="1.0.0"
+)
+
+app.state.limiter = limiter
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
 )
 
 app.include_router(users_router, prefix="/v1")

@@ -11,8 +11,8 @@ from marketplace.repositories.users import (
     update_user_password
 )
 
-import os 
-import jwt 
+import jwt
+from marketplace.config import JWT_SECRET_KEY 
 
 from datetime import datetime, timedelta, timezone
 
@@ -44,7 +44,6 @@ def login_user(email, password):
     if not password_hash.verify(password, user[3]):
         return None
 
-    secret_key = os.getenv("JWT_SECRET_KEY")
 
     payload = {
         "sub": str(user[0]),
@@ -53,7 +52,7 @@ def login_user(email, password):
 
     token = jwt.encode(
         payload,
-        secret_key,
+        JWT_SECRET_KEY,
         algorithm="HS256"
     )
 

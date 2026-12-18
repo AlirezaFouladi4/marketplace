@@ -2,6 +2,8 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from psycopg.errors import UniqueViolation
+from fastapi import Request
+from marketplace.utils.rate_limit import limiter
 
 from marketplace.schemas.users import (
     UserCreate,
@@ -96,7 +98,8 @@ def delete_me(user_id: int = Depends(get_current_user)):
 
 
 @auth_router.post("/login", response_model=TokenResponse)
-def login_endpoint(user_data: LoginRequest):
+@limiter.limit("5/minute")
+def login_endpoint(request: Request, user_data: LoginRequest):
     token = login_user(user_data.email, user_data.password)
 
     if token is None:
