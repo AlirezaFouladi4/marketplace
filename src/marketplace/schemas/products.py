@@ -1,4 +1,5 @@
 
+
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -30,3 +31,5 @@ class ProductResponse(BaseModel):
     description: str | None
     price: Decimal
     stock: int
+    rating: Decimal
+

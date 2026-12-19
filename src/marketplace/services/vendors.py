@@ -1,4 +1,5 @@
 
+
 from marketplace.repositories.vendors import (
     create_vendor,
     get_all_vendors,
@@ -14,7 +15,8 @@ def vendor_to_dict(vendor):
         "name": vendor[1],
         "description": vendor[2],
         "address": vendor[3],
-        "owner_id": vendor[4]
+        "owner_id": vendor[4],
+        "city": vendor[5]
     }
 
 
@@ -23,14 +25,15 @@ def create_vendor_service(vendor_data, owner_id):
         vendor_data.name,
         vendor_data.description,
         vendor_data.address,
-        owner_id
+        owner_id,
+        vendor_data.city
     )
 
     return vendor_to_dict(vendor)
 
 
-def get_vendors_service():
-    vendors = get_all_vendors()
+def get_vendors_service(city=None):
+    vendors = get_all_vendors(city)
 
     return [
         vendor_to_dict(vendor)
@@ -56,12 +59,15 @@ def update_vendor_service(vendor_id, owner_id, vendor_data):
     if vendor[4] != owner_id:
         return "forbidden"
 
+    updates = vendor_data.model_dump(exclude_unset=True)
+
     updated_vendor = update_vendor(
         vendor_id,
         owner_id,
-        vendor_data.name,
-        vendor_data.description,
-        vendor_data.address
+        updates.get("name"),
+        updates.get("description"),
+        updates.get("address"),
+        updates.get("city")
     )
 
     return vendor_to_dict(updated_vendor)
@@ -79,3 +85,4 @@ def delete_vendor_service(vendor_id, owner_id):
     delete_vendor(vendor_id, owner_id)
 
     return "success"
+

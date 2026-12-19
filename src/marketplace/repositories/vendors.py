@@ -1,30 +1,41 @@
 
+
 from marketplace.connections.database import get_connection
 
 
-def create_vendor(name, description, address, owner_id):
+def create_vendor(name, description, address, owner_id, city):
     with get_connection() as conn:
         vendor = conn.execute(
             """
-            INSERT INTO vendors (name, description, address, owner_id)
-            VALUES (%s, %s, %s, %s)
-            RETURNING id, name, description, address, owner_id
+            INSERT INTO vendors (
+                name, description, address, owner_id, city
+            )
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id, name, description, address, owner_id, city
             """,
-            (name, description, address, owner_id)
+            (name, description, address, owner_id, city)
         ).fetchone()
 
     return vendor
 
 
-def get_all_vendors():
+def get_all_vendors(city=None):
+    query = """
+        SELECT id, name, description, address, owner_id, city
+        FROM vendors
+        WHERE 1=1
+    """
+
+    values = []
+
+    if city:
+        query += " AND city ILIKE %s"
+        values.append(f"%{city}%")
+
+    query += " ORDER BY id"
+
     with get_connection() as conn:
-        vendors = conn.execute(
-            """
-            SELECT id, name, description, address, owner_id
-            FROM vendors
-            ORDER BY id
-            """
-        ).fetchall()
+        vendors = conn.execute(query, values).fetchall()
 
     return vendors
 
@@ -33,7 +44,7 @@ def get_vendor_by_id(vendor_id):
     with get_connection() as conn:
         vendor = conn.execute(
             """
-            SELECT id, name, description, address, owner_id
+            SELECT id, name, description, address, owner_id, city
             FROM vendors
             WHERE id = %s
             """,
@@ -43,7 +54,7 @@ def get_vendor_by_id(vendor_id):
     return vendor
 
 
-def update_vendor(vendor_id, owner_id, name, description, address):
+def update_vendor(vendor_id, owner_id, name, description, address, city):
     with get_connection() as conn:
         vendor = conn.execute(
             """
@@ -51,11 +62,12 @@ def update_vendor(vendor_id, owner_id, name, description, address):
             SET
                 name = COALESCE(%s, name),
                 description = COALESCE(%s, description),
-                address = COALESCE(%s, address)
+                address = COALESCE(%s, address),
+                city = COALESCE(%s, city)
             WHERE id = %s AND owner_id = %s
-            RETURNING id, name, description, address, owner_id
+            RETURNING id, name, description, address, owner_id, city
             """,
-            (name, description, address, vendor_id, owner_id)
+            (name, description, address, city, vendor_id, owner_id)
         ).fetchone()
 
     return vendor
@@ -73,3 +85,4 @@ def delete_vendor(vendor_id, owner_id):
         ).fetchone()
 
     return vendor
+

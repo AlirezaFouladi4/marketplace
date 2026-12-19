@@ -1,5 +1,6 @@
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+
+from fastapi import APIRouter, Depends, HTTPException, Response, Query
 
 from marketplace.schemas.vendors import (
     VendorCreate,
@@ -21,7 +22,6 @@ from marketplace.api.dependencies import get_current_user
 router = APIRouter(prefix="/vendors", tags=["Vendors"])
 
 
-
 @router.post("", response_model=VendorResponse, status_code=201)
 def create_vendor_endpoint(
     vendor_data: VendorCreate,
@@ -30,11 +30,11 @@ def create_vendor_endpoint(
     return create_vendor_service(vendor_data, user_id)
 
 
-
 @router.get("", response_model=list[VendorResponse])
-def get_vendors_endpoint():
-    return get_vendors_service()
-
+def get_vendors_endpoint(
+    city: str | None = Query(default=None, min_length=1, max_length=100)
+):
+    return get_vendors_service(city)
 
 
 @router.get("/{vendor_id}", response_model=VendorResponse)
@@ -48,7 +48,6 @@ def get_vendor_endpoint(vendor_id: int):
         )
 
     return vendor
-
 
 
 @router.patch("/{vendor_id}", response_model=VendorResponse)
@@ -78,7 +77,6 @@ def update_vendor_endpoint(
     return result
 
 
-
 @router.delete("/{vendor_id}", status_code=204)
 def delete_vendor_endpoint(
     vendor_id: int,
@@ -99,3 +97,4 @@ def delete_vendor_endpoint(
         )
 
     return Response(status_code=204)
+
