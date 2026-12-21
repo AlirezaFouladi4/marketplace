@@ -32,9 +32,11 @@ def create_vendor_endpoint(
 
 @router.get("", response_model=list[VendorResponse])
 def get_vendors_endpoint(
-    city: str | None = Query(default=None, min_length=1, max_length=100)
+    city: str | None = Query(default=None, min_length=1, max_length=100),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0)
 ):
-    return get_vendors_service(city)
+    return get_vendors_service(city, limit, offset)
 
 
 @router.get("/{vendor_id}", response_model=VendorResponse)

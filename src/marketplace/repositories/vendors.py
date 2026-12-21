@@ -19,7 +19,7 @@ def create_vendor(name, description, address, owner_id, city):
     return vendor
 
 
-def get_all_vendors(city=None):
+def get_all_vendors(city=None, limit=20, offset=0):
     query = """
         SELECT id, name, description, address, owner_id, city
         FROM vendors
@@ -32,7 +32,8 @@ def get_all_vendors(city=None):
         query += " AND city ILIKE %s"
         values.append(f"%{city}%")
 
-    query += " ORDER BY id"
+    query += " ORDER BY id LIMIT %s OFFSET %s"
+    values.extend([limit, offset])
 
     with get_connection() as conn:
         vendors = conn.execute(query, values).fetchall()

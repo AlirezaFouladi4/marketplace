@@ -32,8 +32,8 @@ def create_vendor_service(vendor_data, owner_id):
     return vendor_to_dict(vendor)
 
 
-def get_vendors_service(city=None):
-    vendors = get_all_vendors(city)
+def get_vendors_service(city=None, limit=20, offset=0):
+    vendors = get_all_vendors(city, limit, offset)
 
     return [
         vendor_to_dict(vendor)

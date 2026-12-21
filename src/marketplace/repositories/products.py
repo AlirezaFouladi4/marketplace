@@ -21,6 +21,9 @@ def create_product(vendor_id, name, description, price, stock):
 
 
 
+
+
+
 def get_all_products(
     search=None,
     min_price=None,
@@ -44,20 +47,6 @@ def get_all_products(
             p.rating
         FROM products p
         JOIN vendors v ON v.id = p.vendor_id
-
-        LEFT JOIN (
-            SELECT
-                oi.product_id,
-                SUM(oi.quantity) AS total_sold
-            FROM order_items oi
-            JOIN orders o ON o.id = oi.order_id
-            WHERE
-                o.payment_status = 'paid'
-                AND o.status != 'cancelled'
-                AND oi.product_id IS NOT NULL
-            GROUP BY oi.product_id
-        ) sales ON sales.product_id = p.id
-
         WHERE 1=1
     """
 
@@ -90,7 +79,7 @@ def get_all_products(
     sort_columns = {
         "price": "p.price",
         "newest": "p.id",
-        "sales": "COALESCE(sales.total_sold, 0)"
+        "sales": "p.sales_count"
     }
 
     sort_column = sort_columns.get(sort_by, "p.id")
@@ -108,6 +97,9 @@ def get_all_products(
 
 
 
+
+
+
 def get_product_by_id(product_id):
     with get_connection() as conn:
         product = conn.execute(
@@ -122,7 +114,7 @@ def get_product_by_id(product_id):
     return product
 
 
-def get_products_by_vendor_id(vendor_id):
+def get_products_by_vendor_id(vendor_id, limit=20, offset=0):
     with get_connection() as conn:
         products = conn.execute(
             """
@@ -130,8 +122,9 @@ def get_products_by_vendor_id(vendor_id):
             FROM products
             WHERE vendor_id = %s
             ORDER BY id
+            LIMIT %s OFFSET %s
             """,
-            (vendor_id,)
+            (vendor_id, limit, offset)
         ).fetchall()
 
     return products

@@ -1,5 +1,4 @@
 
-
 from decimal import Decimal
 
 from marketplace.connections.database import get_connection
@@ -133,11 +132,12 @@ def create_order(user_id):
             conn.execute(
                 """
                 UPDATE products
-                SET stock = stock - %s
+                SET stock = stock - %s,
+                    sales_count = sales_count + %s
                 WHERE id = %s
                 """,
-                (quantity, product_id)
-            )
+            (quantity, quantity, product_id)
+        )
 
         conn.execute(
             """

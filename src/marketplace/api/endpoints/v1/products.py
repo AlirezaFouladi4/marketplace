@@ -135,8 +135,12 @@ def get_product_endpoint(product_id: int):
     "/vendors/{vendor_id}/products",
     response_model=list[ProductResponse]
 )
-def get_vendor_products_endpoint(vendor_id: int):
-    products = get_vendor_products_service(vendor_id)
+def get_vendor_products_endpoint(
+    vendor_id: int,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0)
+):
+    products = get_vendor_products_service(vendor_id, limit, offset)
 
     if products is None:
         raise HTTPException(

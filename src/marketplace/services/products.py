@@ -1,6 +1,4 @@
 
-
-
 from marketplace.repositories.products import (
     create_product,
     get_all_products,
@@ -76,24 +74,6 @@ def get_products_service(
         for product in products
     ]
 
-    products = get_all_products(
-        search,
-        min_price,
-        max_price,
-        min_rating,
-        max_rating,
-        city,
-        sort_by,
-        sort_order,
-        limit,
-        offset
-    )
-
-    return [
-        product_to_dict(product)
-        for product in products
-    ]
-
 
 def get_product_service(product_id):
     product = get_product_by_id(product_id)
@@ -104,13 +84,13 @@ def get_product_service(product_id):
     return product_to_dict(product)
 
 
-def get_vendor_products_service(vendor_id):
+def get_vendor_products_service(vendor_id, limit=20, offset=0):
     vendor = get_vendor_by_id(vendor_id)
 
     if vendor is None:
         return None
 
-    products = get_products_by_vendor_id(vendor_id)
+    products = get_products_by_vendor_id(vendor_id, limit, offset)
 
     return [
         product_to_dict(product)
