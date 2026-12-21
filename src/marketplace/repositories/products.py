@@ -46,11 +46,14 @@ def get_all_products(
             p.stock,
             p.rating
         FROM products p
-        JOIN vendors v ON v.id = p.vendor_id
-        WHERE 1=1
     """
 
     values = []
+
+    if city:
+        query += " JOIN vendors v ON v.id = p.vendor_id"
+
+    query += " WHERE 1=1"
 
     if search:
         query += " AND (p.name ILIKE %s OR p.description ILIKE %s)"
@@ -91,6 +94,10 @@ def get_all_products(
     values.extend([limit, offset])
 
     with get_connection() as conn:
+        if search:
+            conn.execute("SET LOCAL enable_indexscan = off")
+            conn.execute("SET LOCAL enable_bitmapscan = off")
+
         products = conn.execute(query, values).fetchall()
 
     return products
